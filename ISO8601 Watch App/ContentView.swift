@@ -8,14 +8,34 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var currentTime = Date()
+    
+    let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
+        VStack(spacing: 8) {
+            Image(systemName: "clock")
                 .imageScale(.large)
                 .foregroundStyle(.tint)
-            Text("Hello, world!")
+            
+            Text("ISO8601 UTC")
+                .font(.headline)
+                .foregroundColor(.secondary)
+            
+            Text(formatISO8601UTC(date: currentTime))
+                .font(.system(.body, design: .monospaced))
+                .multilineTextAlignment(.center)
         }
         .padding()
+        .onReceive(timer) { input in
+            currentTime = input
+        }
+    }
+    
+    private func formatISO8601UTC(date: Date) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.timeZone = TimeZone(abbreviation: "UTC")
+        return formatter.string(from: date)
     }
 }
 
